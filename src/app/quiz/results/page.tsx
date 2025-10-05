@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import type { QuizResult } from '@/lib/types';
+import Confetti from 'react-confetti';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -23,23 +24,53 @@ import {
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { Check, Home, List, X, BrainCircuit, Repeat } from 'lucide-react';
+import { Check, Home, List, X, BrainCircuit, Repeat, Star, Award } from 'lucide-react';
 import { analyzeUserPerformance, type AnalyzeUserPerformanceOutput } from '@/ai/flows/analyze-user-performance';
+
+const motivationalQuotes = [
+  "Believe you can and you're halfway there.",
+  "The secret of getting ahead is getting started.",
+  "It does not matter how slowly you go as long as you do not stop.",
+  "The expert in anything was once a beginner.",
+  "Strive for progress, not perfection."
+];
 
 export default function ResultsPage() {
   const [result, setResult] = useState<QuizResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [analysis, setAnalysis] = useState<AnalyzeUserPerformanceOutput | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [motivationalQuote, setMotivationalQuote] = useState('');
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [windowSize, setWindowSize] = useState<{width: number, height: number}>({width: 0, height: 0});
 
   const router = useRouter();
 
   useEffect(() => {
+    const handleResize = () => {
+        setWindowSize({
+            width: window.innerWidth,
+            height: window.innerHeight,
+        });
+    };
+    window.addEventListener('resize', handleResize);
+    handleResize();
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+  
+  useEffect(() => {
     try {
       const storedResult = sessionStorage.getItem('quizResult');
       if (storedResult) {
-        const parsedResult = JSON.parse(storedResult);
+        const parsedResult: QuizResult = JSON.parse(storedResult);
         setResult(parsedResult);
+        
+        const scorePercentage = (parsedResult.score / parsedResult.totalQuestions) * 100;
+        if (scorePercentage >= 50) {
+          setShowConfetti(true);
+        } else {
+          setMotivationalQuote(motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)]);
+        }
       } else {
         router.replace('/');
       }
@@ -86,6 +117,8 @@ export default function ResultsPage() {
     if (!result) return 0;
     return (result.score / result.totalQuestions) * 100;
   }, [result]);
+  
+  const isPass = scorePercentage >= 50;
 
   if (isLoading || !result) {
     return (
@@ -97,13 +130,23 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Card className="mb-8">
+    <div className="container mx-auto px-4 py-8 relative">
+      {showConfetti && <Confetti width={windowSize.width} height={windowSize.height} recycle={false} />}
+      <Card className="mb-8 text-center">
         <CardHeader>
-          <CardTitle className="font-headline text-3xl">Quiz Results: {result.quizTitle}</CardTitle>
-          <CardDescription>
-            Here's how you did. Review your performance.
-          </CardDescription>
+          {isPass ? (
+            <div className="flex flex-col items-center gap-2">
+                <Star className="w-16 h-16 text-yellow-400 fill-yellow-400" />
+                <CardTitle className="font-headline text-4xl text-primary">Congratulations!</CardTitle>
+                <CardDescription className="text-lg">You passed the quiz!</CardDescription>
+            </div>
+          ) : (
+             <div className="flex flex-col items-center gap-2">
+                <Award className="w-16 h-16 text-muted-foreground" />
+                <CardTitle className="font-headline text-4xl">Keep Going!</CardTitle>
+                <CardDescription className="text-lg italic">"{motivationalQuote}"</CardDescription>
+            </div>
+          )}
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row items-center justify-around gap-8">
             <div className="relative w-48 h-48">
@@ -116,7 +159,7 @@ export default function ResultsPage() {
                     />
                     <path
                         d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        className="text-primary"
+                        className={isPass ? "text-green-500" : "text-red-500"}
                         fill="none"
                         strokeWidth="3"
                         strokeDasharray={`${scorePercentage}, 100`}
@@ -127,14 +170,14 @@ export default function ResultsPage() {
                     <span className="text-muted-foreground">Points</span>
                 </div>
             </div>
-          <div className="text-center md:text-left">
+          <div className="text-center">
             <p className="text-5xl font-bold font-headline">{scorePercentage.toFixed(0)}%</p>
             <p className="text-lg text-muted-foreground">
-              {scorePercentage > 80 ? "Great job!" : scorePercentage > 50 ? "Not bad!" : "Keep practicing!"}
+              {result.score} out of {result.totalQuestions} correct
             </p>
           </div>
         </CardContent>
-        <CardFooter className="flex-wrap gap-2 justify-center md:justify-end">
+        <CardFooter className="flex-wrap gap-2 justify-center">
           <Button variant="outline" onClick={() => router.push('/')}>
             <Home className="mr-2 h-4 w-4" /> New Quiz
           </Button>
@@ -170,26 +213,37 @@ export default function ResultsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 font-headline"><List className="h-6 w-6 text-primary"/> Answer Details</CardTitle>
+          <CardTitle className="flex items-center gap-2 font-headline"><List className="h-6 w-6 text-primary"/> Answer Review</CardTitle>
           <CardDescription>A breakdown of your answers.</CardDescription>
         </CardHeader>
-        <CardContent className="max-h-96 overflow-y-auto">
+        <CardContent className="max-h-[30rem] overflow-y-auto">
           <Table>
               <TableHeader>
                   <TableRow>
-                      <TableHead>Status</TableHead>
+                      <TableHead className="w-[50px]">Status</TableHead>
                       <TableHead>Question</TableHead>
+                      <TableHead>Your Answer</TableHead>
+                      <TableHead>Correct Answer</TableHead>
                   </TableRow>
               </TableHeader>
               <TableBody>
-                  {result.answers.map(answer => (
+                  {result.answers.map(answer => {
+                    const question = result.questions.find(q => q.id === answer.questionId);
+                    return (
                       <TableRow key={answer.questionId}>
                           <TableCell>
                               {answer.isCorrect ? <Check className="h-5 w-5 text-green-500"/> : <X className="h-5 w-5 text-red-500" />}
                           </TableCell>
-                          <TableCell>{answer.questionText}</TableCell>
+                          <TableCell className="font-medium">{answer.questionText}</TableCell>
+                          <TableCell className={cn(!answer.isCorrect && "text-red-500")}>
+                            {question?.options[answer.selectedOption] ?? 'N/A'}
+                          </TableCell>
+                          <TableCell className="text-green-500">
+                             {question?.options[answer.correctOption] ?? 'N/A'}
+                          </TableCell>
                       </TableRow>
-                  ))}
+                    )
+                  })}
               </TableBody>
           </Table>
         </CardContent>

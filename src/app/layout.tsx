@@ -3,6 +3,7 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
+import { Footer } from '@/components/layout/footer';
 
 export const metadata: Metadata = {
   title: 'QuizCard',
@@ -35,6 +36,7 @@ export default function RootLayout({
       >
         <Header />
         <main className="flex-1 flex flex-col">{children}</main>
+        <Footer />
         <Toaster />
       </body>
     </html>

@@ -33,6 +33,11 @@ export default function QuizSession() {
         const parsedData = JSON.parse(storedData);
         setQuestions(parsedData.questions);
         setQuizTitle(parsedData.title);
+        // Reset state for retake
+        setCurrentQuestionIndex(0);
+        setUserAnswers([]);
+        setShowNext(false);
+        setFlaggedQuestions(new Set());
       } else {
         router.replace('/');
       }

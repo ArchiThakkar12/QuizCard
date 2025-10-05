@@ -149,9 +149,9 @@ export default function QuizUploader() {
   };
   
   return (
-    <Card className="w-full">
+    <Card className="w-full border-none shadow-none">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl text-center">Create a New Quiz</CardTitle>
+        <CardTitle className="font-headline text-3xl text-center">Get Started</CardTitle>
         <CardDescription className="text-center text-lg">Upload a CSV file to generate your flashcards instantly.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

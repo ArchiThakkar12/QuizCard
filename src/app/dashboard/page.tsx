@@ -1,5 +1,3 @@
-import { getQuizzes } from '@/lib/actions';
-import QuizList from './quiz-list';
 import {
   Card,
   CardHeader,
@@ -9,12 +7,6 @@ import {
 import { ListChecks } from 'lucide-react';
 
 export default async function DashboardPage() {
-  const quizzes = await getQuizzes();
-
-  if (quizzes.length > 0) {
-    return <QuizList quizzes={quizzes} />;
-  }
-
   return (
     <div className="flex items-center justify-center h-full">
       <Card className="w-full max-w-md text-center border-dashed">
@@ -23,10 +15,10 @@ export default async function DashboardPage() {
             <ListChecks className="w-10 h-10 text-primary" />
           </div>
           <CardTitle className="font-headline text-2xl">
-            No Quizzes Yet
+            No Saved Quizzes
           </CardTitle>
           <CardDescription>
-            You have not saved any quiz results. Once you complete a quiz, you can save it to view your performance here.
+            This feature is not enabled. Quizzes are only stored in memory for the current session.
           </CardDescription>
         </CardHeader>
       </Card>

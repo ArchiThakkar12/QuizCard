@@ -27,16 +27,6 @@ export function Header() {
           >
             <Link href="/">New Quiz</Link>
           </Button>
-          <Button
-            variant="ghost"
-            asChild
-            className={cn(
-              pathname.startsWith('/dashboard') &&
-                'bg-accent text-accent-foreground'
-            )}
-          >
-            <Link href="/dashboard">Dashboard</Link>
-          </Button>
         </nav>
       </div>
     </header>

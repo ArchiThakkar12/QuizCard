@@ -1,3 +1,5 @@
+import { getQuizzes } from '@/lib/actions';
+import QuizList from './quiz-list';
 import {
   Card,
   CardHeader,
@@ -6,7 +8,13 @@ import {
 } from '@/components/ui/card';
 import { ListChecks } from 'lucide-react';
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const quizzes = await getQuizzes();
+
+  if (quizzes.length > 0) {
+    return <QuizList quizzes={quizzes} />;
+  }
+  
   return (
     <div className="flex items-center justify-center h-full">
       <Card className="w-full max-w-md text-center border-dashed">
@@ -15,11 +23,10 @@ export default function DashboardPage() {
             <ListChecks className="w-10 h-10 text-primary" />
           </div>
           <CardTitle className="font-headline text-2xl">
-            Quiz Dashboard
+            No Quizzes Yet
           </CardTitle>
           <CardDescription>
-            Select a quiz from the sidebar to view your results and performance
-            analysis.
+            You have not saved any quiz results. Once you complete a quiz, you can save it to view your performance here.
           </CardDescription>
         </CardHeader>
       </Card>

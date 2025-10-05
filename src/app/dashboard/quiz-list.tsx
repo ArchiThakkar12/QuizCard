@@ -1,55 +1,71 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from '@/components/ui/sidebar';
 import { BarChart, Clock } from 'lucide-react';
 import type { QuizResult } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 export default function QuizList({ quizzes }: { quizzes: QuizResult[] }) {
   const pathname = usePathname();
 
   if (quizzes.length === 0) {
     return (
-        <div className="p-4 text-center text-sm text-muted-foreground">
-            <p>You haven't saved any quizzes yet.</p>
-        </div>
+      <div className="p-4 text-center text-sm text-muted-foreground">
+        <p>You haven't saved any quizzes yet.</p>
+      </div>
     );
   }
 
   return (
-    <SidebarMenu>
-      {quizzes.map((quiz) => {
-        const isActive = pathname === `/dashboard/view/${quiz.id}`;
-        return (
-          <SidebarMenuItem key={quiz.id}>
-            <SidebarMenuButton
+    <Card>
+      <CardHeader>
+        <CardTitle>My Quizzes</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {quizzes.map((quiz) => {
+          const isActive = pathname === `/dashboard/view/${quiz.id}`;
+          return (
+            <Link
+              key={quiz.id}
               href={`/dashboard/view/${quiz.id}`}
-              isActive={isActive}
-              className="h-auto flex-col items-start p-2"
-              asChild
+              className={cn(
+                'block p-3 rounded-lg transition-colors',
+                isActive
+                  ? 'bg-accent text-accent-foreground'
+                  : 'hover:bg-muted/50'
+              )}
             >
-              <div>
-                <div className="flex items-center gap-2">
-                    <BarChart className="h-4 w-4" />
-                    <span className="flex-1 truncate font-medium">{quiz.quizTitle}</span>
-                </div>
-                <div className="flex items-center justify-between w-full text-xs text-muted-foreground mt-1 pl-6">
-                    <span>{quiz.score}/{quiz.totalQuestions} correct</span>
+              <div className="flex items-center gap-3">
+                <BarChart className="h-5 w-5" />
+                <div className="flex-1">
+                  <p className="font-medium truncate">{quiz.quizTitle}</p>
+                  <div className="flex items-center justify-between w-full text-xs text-muted-foreground mt-1">
+                    <span>
+                      {quiz.score}/{quiz.totalQuestions} correct
+                    </span>
                     <div className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        <span>{formatDistanceToNow(new Date(quiz.createdAt), { addSuffix: true })}</span>
+                      <Clock className="h-3 w-3" />
+                      <span>
+                        {formatDistanceToNow(new Date(quiz.createdAt), {
+                          addSuffix: true,
+                        })}
+                      </span>
                     </div>
+                  </div>
                 </div>
               </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
-      })}
-    </SidebarMenu>
+            </Link>
+          );
+        })}
+      </CardContent>
+    </Card>
   );
 }

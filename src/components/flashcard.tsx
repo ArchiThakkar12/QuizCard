@@ -29,18 +29,16 @@ export function Flashcard({
   onFlag,
 }: FlashcardProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [incorrectOptions, setIncorrectOptions] = useState<string[]>([]);
   const [showAnswer, setShowAnswer] = useState(false);
   const { toast } = useToast();
 
   const handleOptionClick = (option: string) => {
     if (selectedOption) return;
 
-    if (option === question.correctOption) {
-      setSelectedOption(option);
-      onAnswer(option);
-    } else {
-      setIncorrectOptions([...incorrectOptions, option]);
+    setSelectedOption(option);
+    onAnswer(option);
+
+    if (option !== question.correctOption) {
       if (question.explanation) {
         toast({
           variant: 'destructive',
@@ -94,7 +92,8 @@ export function Flashcard({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {optionKeys.map((key) => {
               const isSelected = selectedOption === key;
-              const isIncorrect = incorrectOptions.includes(key);
+              const isIncorrectSelection = selectedOption !== null && selectedOption !== question.correctOption && isSelected;
+              const isCorrectSelection = selectedOption !== null && selectedOption === question.correctOption && isSelected;
               const shouldReveal = showAnswer && key === question.correctOption;
 
               return (
@@ -104,8 +103,8 @@ export function Flashcard({
                   size="lg"
                   className={cn(
                     'h-full text-base whitespace-normal justify-center p-4 items-center text-center transition-all duration-300',
-                    isSelected && 'bg-green-500 hover:bg-green-600 text-white border-green-500',
-                    isIncorrect && 'bg-red-500 hover:bg-red-600 text-white border-red-500 line-through',
+                    isCorrectSelection && 'bg-green-500 hover:bg-green-600 text-white border-green-500',
+                    isIncorrectSelection && 'bg-red-500 hover:bg-red-600 text-white border-red-500',
                     shouldReveal && !isSelected && 'bg-yellow-400 border-yellow-500 text-black',
                     isStudyMode && key === question.correctOption && !isSelected && 'border-blue-500 border-2'
                   )}
@@ -114,8 +113,8 @@ export function Flashcard({
                 >
                   <span className="font-bold mr-3">{key}.</span>
                   <span className="text-center flex-1">{question.options[key]}</span>
-                  {isSelected && <CheckCircle className="ml-2 w-5 h-5" />}
-                  {isIncorrect && <XCircle className="ml-2 w-5 h-5" />}
+                  {isCorrectSelection && <CheckCircle className="ml-2 w-5 h-5" />}
+                  {isIncorrectSelection && <XCircle className="ml-2 w-5 h-5" />}
                 </Button>
               );
             })}

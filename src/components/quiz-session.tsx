@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { ArrowRight, Book, Flag, Grid3x3 } from 'lucide-react';
 import type { QuizQuestion, UserAnswer, QuizResult } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
 export default function QuizSession() {
@@ -49,23 +49,21 @@ export default function QuizSession() {
     const isCorrect = selectedOption === currentQuestion.correctOption;
     
     // Only add the answer once
-    if (!userAnswers.find(a => a.questionId === currentQuestion.id)) {
-        setUserAnswers([
-          ...userAnswers,
-          {
-            questionId: currentQuestion.id,
-            questionText: currentQuestion.question,
-            selectedOption,
-            correctOption: currentQuestion.correctOption,
-            isCorrect,
-            isFlagged: flaggedQuestions.has(currentQuestion.id),
-          },
-        ]);
-    }
+    if (userAnswers.find(a => a.questionId === currentQuestion.id)) return;
 
-    if (isCorrect) {
-        setTimeout(() => setShowNext(true), 1200); // Wait for feedback
-    }
+    setUserAnswers([
+      ...userAnswers,
+      {
+        questionId: currentQuestion.id,
+        questionText: currentQuestion.question,
+        selectedOption,
+        correctOption: currentQuestion.correctOption,
+        isCorrect,
+        isFlagged: flaggedQuestions.has(currentQuestion.id),
+      },
+    ]);
+
+    setTimeout(() => setShowNext(true), 1200); // Wait for feedback
   };
 
   const handleNext = () => {
@@ -75,15 +73,20 @@ export default function QuizSession() {
     } else {
       // End of quiz
       const finalAnswers = questions.map(q => {
-          const userAnswer = userAnswers.find(a => a.questionId === q.id);
-          return userAnswer || {
-              questionId: q.id,
-              questionText: q.question,
-              selectedOption: '', // not answered
-              correctOption: q.correctOption,
-              isCorrect: false,
-              isFlagged: flaggedQuestions.has(q.id),
-          };
+        // Update flagged status from the final state
+        const userAnswer = userAnswers.find(a => a.questionId === q.id);
+        if (userAnswer) {
+            userAnswer.isFlagged = flaggedQuestions.has(q.id);
+            return userAnswer;
+        }
+        return {
+            questionId: q.id,
+            questionText: q.question,
+            selectedOption: '', // not answered
+            correctOption: q.correctOption,
+            isCorrect: false,
+            isFlagged: flaggedQuestions.has(q.id),
+        };
       });
       
       const score = finalAnswers.filter((a) => a.isCorrect).length;
@@ -103,7 +106,10 @@ export default function QuizSession() {
   
   const handleJumpToQuestion = (index: number) => {
     setCurrentQuestionIndex(index);
-    setShowNext(false); 
+    // Don't show next button when jumping
+    const question = questions[index];
+    const hasAnswered = userAnswers.some(a => a.questionId === question.id);
+    setShowNext(hasAnswered); 
   }
   
   const handleToggleFlag = () => {
@@ -131,7 +137,7 @@ export default function QuizSession() {
   }
 
   const currentQuestion = questions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+  const progress = ((userAnswers.length) / questions.length) * 100;
   
   const hasAnsweredCurrent = userAnswers.some(a => a.questionId === currentQuestion.id);
 
@@ -140,17 +146,21 @@ export default function QuizSession() {
       <div className="w-full max-w-2xl mb-6 space-y-4">
         <h1 className="text-3xl font-bold font-headline text-center">{quizTitle}</h1>
         <div className="flex items-center justify-between gap-4">
-          <Popover>
-            <PopoverTrigger asChild>
+          <Sheet>
+            <SheetTrigger asChild>
                 <Button variant="outline" size="sm">
                     <Grid3x3 className="mr-2 h-4 w-4" />
                     Questions
                 </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-80">
-                <div className="grid grid-cols-5 gap-2">
+            </SheetTrigger>
+            <SheetContent>
+                <SheetHeader>
+                    <SheetTitle>Questions</SheetTitle>
+                </SheetHeader>
+                <div className="grid grid-cols-5 gap-2 py-4">
                     {questions.map((q, i) => {
                         const answer = userAnswers.find(a => a.questionId === q.id);
+                        const isAnswered = !!answer;
                         return (
                             <Button
                                 key={q.id}
@@ -159,7 +169,7 @@ export default function QuizSession() {
                                 className={cn(
                                     "relative",
                                     i === currentQuestionIndex && "border-primary border-2",
-                                    answer && (answer.isCorrect ? "bg-green-200 hover:bg-green-300" : "bg-red-200 hover:bg-red-300")
+                                    isAnswered && (answer.isCorrect ? "bg-green-200 hover:bg-green-300" : "bg-red-200 hover:bg-red-300")
                                 )}
                                 onClick={() => handleJumpToQuestion(i)}
                             >
@@ -169,8 +179,8 @@ export default function QuizSession() {
                         )
                     })}
                 </div>
-            </PopoverContent>
-          </Popover>
+            </SheetContent>
+          </Sheet>
           <Progress value={progress} className="w-full" />
           <div className="flex items-center space-x-2">
             <Book className="w-4 h-4 text-muted-foreground" />
@@ -208,7 +218,7 @@ export default function QuizSession() {
 
       <div className="mt-8 h-10">
         <AnimatePresence>
-          {(showNext || hasAnsweredCurrent) && (
+          {showNext && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

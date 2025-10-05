@@ -153,7 +153,7 @@ export default function ResultsPage() {
               </div>
             )}
           </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center gap-4 py-6">
+          <CardContent className="flex flex-col items-center justify-center gap-2 py-4">
               <div className="relative w-48 h-48">
                   <svg className="w-full h-full" viewBox="0 0 36 36">
                       <path

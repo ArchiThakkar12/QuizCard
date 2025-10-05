@@ -123,13 +123,15 @@ export default function ResultsPage() {
                     />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-4xl font-bold">{result.score}/{result.totalQuestions}</span>
-                    <span className="text-muted-foreground">Correct</span>
+                    <span className="text-4xl font-bold">{result.score * 10}</span>
+                    <span className="text-muted-foreground">Points</span>
                 </div>
             </div>
           <div className="text-center md:text-left">
             <p className="text-5xl font-bold font-headline">{scorePercentage.toFixed(0)}%</p>
-            <p className="text-lg text-muted-foreground">You've aced it!</p>
+            <p className="text-lg text-muted-foreground">
+              {scorePercentage > 80 ? "Great job!" : scorePercentage > 50 ? "Not bad!" : "Keep practicing!"}
+            </p>
           </div>
         </CardContent>
         <CardFooter className="flex-wrap gap-2 justify-center md:justify-end">

@@ -153,7 +153,7 @@ export default function ResultsPage() {
               </div>
             )}
           </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center gap-6">
+          <CardContent className="flex flex-col items-center justify-center gap-4 py-6">
               <div className="relative w-48 h-48">
                   <svg className="w-full h-full" viewBox="0 0 36 36">
                       <path
@@ -176,7 +176,10 @@ export default function ResultsPage() {
                   </div>
               </div>
             <div className="text-center">
-              <p className="text-lg text-muted-foreground">
+              <p className="text-lg">
+                <span className="font-bold">{scorePercentage.toFixed(0)}%</span>
+              </p>
+              <p className="text-sm text-muted-foreground">
                 {result.score} out of {result.totalQuestions} correct
               </p>
             </div>

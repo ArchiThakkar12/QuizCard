@@ -38,7 +38,7 @@ export function Flashcard({
   const optionKeys = Object.keys(question.options);
 
   return (
-    <div className="w-full max-w-2xl perspective-[1000px]">
+    <div className="w-full max-w-2xl perspective-1000">
       <motion.div
         className="relative w-full h-[28rem] md:h-[32rem] transition-transform duration-700 preserve-3d"
         animate={{ rotateY: isFlipped ? 180 : 0 }}
@@ -63,7 +63,7 @@ export function Flashcard({
                   variant="outline"
                   size="lg"
                   className={cn(
-                    'h-full text-base whitespace-normal justify-start p-4 items-start text-left',
+                    'h-full text-base whitespace-normal justify-center p-4 items-center text-center',
                     isStudyMode &&
                       key === question.correctOption &&
                       'border-green-500 border-2'

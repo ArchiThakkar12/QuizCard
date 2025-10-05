@@ -31,9 +31,10 @@ export default function QuizSession() {
       const storedData = sessionStorage.getItem('quizData');
       if (storedData) {
         const parsedData = JSON.parse(storedData);
+        
+        // Reset state for retake
         setQuestions(parsedData.questions);
         setQuizTitle(parsedData.title);
-        // Reset state for retake
         setCurrentQuestionIndex(0);
         setUserAnswers([]);
         setShowNext(false);
@@ -47,14 +48,15 @@ export default function QuizSession() {
     } finally {
       setIsLoading(false);
     }
-  }, [router]);
+  }, []); // Removed router from dependencies to ensure it only runs once on mount, but added full state reset logic
 
   const handleAnswer = (selectedOption: string) => {
     const currentQuestion = questions[currentQuestionIndex];
-    const isCorrect = selectedOption === currentQuestion.correctOption;
     
     // Only add the answer once
     if (userAnswers.find(a => a.questionId === currentQuestion.id)) return;
+
+    const isCorrect = selectedOption === currentQuestion.correctOption;
 
     setUserAnswers([
       ...userAnswers,

@@ -71,7 +71,7 @@ export function Flashcard({
                   onClick={() => handleOptionClick(key)}
                 >
                   <span className="font-bold mr-3">{key}.</span>
-                  <span>{question.options[key]}</span>
+                  <span className="text-center flex-1">{question.options[key]}</span>
                 </Button>
               ))}
             </CardContent>
@@ -82,7 +82,7 @@ export function Flashcard({
         <div className="absolute w-full h-full backface-hidden rotate-y-180">
           <Card
             className={cn(
-              'w-full h-full flex flex-col items-center justify-center',
+              'w-full h-full flex flex-col items-center justify-center p-6',
               isCorrect
                 ? 'bg-green-100 dark:bg-green-900/50'
                 : 'bg-red-100 dark:bg-red-900/50'
@@ -105,13 +105,19 @@ export function Flashcard({
                       {isCorrect ? 'Correct!' : 'Incorrect'}
                     </h2>
                     {!isCorrect && (
-                      <p className="text-lg">
+                      <p className="text-lg mb-4">
                         The correct answer was{' '}
                         <span className="font-bold">
                           {question.correctOption}.{' '}
                           {question.options[question.correctOption]}
                         </span>
                       </p>
+                    )}
+                    {question.explanation && (
+                      <div className="mt-4 text-left p-4 bg-background/50 rounded-lg">
+                        <h3 className="font-bold mb-2 text-lg">Explanation</h3>
+                        <p className="text-sm">{question.explanation}</p>
+                      </div>
                     )}
                   </motion.div>
                 )}

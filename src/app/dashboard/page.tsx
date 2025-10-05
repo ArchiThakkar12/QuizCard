@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   if (quizzes.length > 0) {
     return <QuizList quizzes={quizzes} />;
   }
-  
+
   return (
     <div className="flex items-center justify-center h-full">
       <Card className="w-full max-w-md text-center border-dashed">

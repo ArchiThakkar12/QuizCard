@@ -5,12 +5,10 @@ import {
   type AnalyzeUserPerformanceOutput,
 } from '@/ai/flows/analyze-user-performance';
 
-import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -24,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
-import { BarChart, BrainCircuit, Check, Home, List, X } from 'lucide-react';
+import { BrainCircuit, Check, List, X } from 'lucide-react';
 import { format } from 'date-fns';
 
 type Props = {

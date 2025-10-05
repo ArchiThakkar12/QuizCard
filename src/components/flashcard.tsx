@@ -121,7 +121,7 @@ export function Flashcard({
             })}
           </div>
           <div className="flex justify-center gap-2 mt-4">
-            <Button variant="ghost" size="sm" onClick={handleShowHint} disabled={!question.hint}>
+            <Button variant="ghost" size="sm" onClick={handleShowHint}>
               <Lightbulb className="mr-2 h-4 w-4" /> Show Hint
             </Button>
             <Button variant="ghost" size="sm" onClick={handleShowAnswer} disabled={showAnswer || selectedOption !== null}>

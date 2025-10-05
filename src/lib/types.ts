@@ -13,6 +13,7 @@ export type UserAnswer = {
   selectedOption: string;
   correctOption: string;
   isCorrect: boolean;
+  isFlagged?: boolean;
 };
 
 export type QuizResult = {

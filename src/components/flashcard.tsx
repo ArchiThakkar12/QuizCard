@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, XCircle, Lightbulb, HelpCircle } from 'lucide-react';
+import { CheckCircle, XCircle, Lightbulb, HelpCircle, Flag } from 'lucide-react';
 import type { QuizQuestion } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +15,8 @@ type FlashcardProps = {
   isStudyMode: boolean;
   questionNumber: number;
   totalQuestions: number;
+  isFlagged: boolean;
+  onFlag: () => void;
 };
 
 export function Flashcard({
@@ -23,6 +25,8 @@ export function Flashcard({
   isStudyMode,
   questionNumber,
   totalQuestions,
+  isFlagged,
+  onFlag,
 }: FlashcardProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [incorrectOptions, setIncorrectOptions] = useState<string[]>([]);
@@ -72,12 +76,17 @@ export function Flashcard({
     <div className="w-full max-w-2xl">
       <Card className="w-full h-full flex flex-col">
         <CardHeader>
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-start gap-4">
             <CardTitle className="font-headline text-xl md:text-2xl leading-tight">
               {question.question}
             </CardTitle>
-            <div className="text-sm font-medium text-muted-foreground">
-              {questionNumber}/{totalQuestions}
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" onClick={onFlag} className="w-8 h-8">
+                 <Flag className={cn("h-5 w-5", isFlagged ? "text-accent fill-accent" : "text-muted-foreground")} />
+              </Button>
+              <div className="text-sm font-medium text-muted-foreground shrink-0">
+                {questionNumber}/{totalQuestions}
+              </div>
             </div>
           </div>
         </CardHeader>
@@ -101,7 +110,7 @@ export function Flashcard({
                     isStudyMode && key === question.correctOption && !isSelected && 'border-blue-500 border-2'
                   )}
                   onClick={() => handleOptionClick(key)}
-                  disabled={selectedOption !== null || isIncorrect}
+                  disabled={selectedOption !== null}
                 >
                   <span className="font-bold mr-3">{key}.</span>
                   <span className="text-center flex-1">{question.options[key]}</span>

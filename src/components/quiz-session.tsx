@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, Book } from 'lucide-react';
+import { ArrowRight, Book, Flag, Grid3x3 } from 'lucide-react';
 import type { QuizQuestion, UserAnswer, QuizResult } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { cn } from '@/lib/utils';
 
 export default function QuizSession() {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -20,6 +22,7 @@ export default function QuizSession() {
   const [quizTitle, setQuizTitle] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [showNext, setShowNext] = useState(false);
+  const [flaggedQuestions, setFlaggedQuestions] = useState<Set<string>>(new Set());
 
   const router = useRouter();
 
@@ -55,6 +58,7 @@ export default function QuizSession() {
             selectedOption,
             correctOption: currentQuestion.correctOption,
             isCorrect,
+            isFlagged: flaggedQuestions.has(currentQuestion.id),
           },
         ]);
     }
@@ -70,11 +74,24 @@ export default function QuizSession() {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
       // End of quiz
-      const score = userAnswers.filter((a) => a.isCorrect).length;
+      const finalAnswers = questions.map(q => {
+          const userAnswer = userAnswers.find(a => a.questionId === q.id);
+          return userAnswer || {
+              questionId: q.id,
+              questionText: q.question,
+              selectedOption: '', // not answered
+              correctOption: q.correctOption,
+              isCorrect: false,
+              isFlagged: flaggedQuestions.has(q.id),
+          };
+      });
+      
+      const score = finalAnswers.filter((a) => a.isCorrect).length;
+      
       const result: QuizResult = {
         quizTitle,
         questions,
-        answers: userAnswers,
+        answers: finalAnswers,
         score,
         totalQuestions: questions.length,
         createdAt: Date.now(),
@@ -83,6 +100,22 @@ export default function QuizSession() {
       router.push('/quiz/results');
     }
   };
+  
+  const handleJumpToQuestion = (index: number) => {
+    setCurrentQuestionIndex(index);
+    setShowNext(false); 
+  }
+  
+  const handleToggleFlag = () => {
+    const newFlaggedQuestions = new Set(flaggedQuestions);
+    const questionId = questions[currentQuestionIndex].id;
+    if (newFlaggedQuestions.has(questionId)) {
+        newFlaggedQuestions.delete(questionId);
+    } else {
+        newFlaggedQuestions.add(questionId);
+    }
+    setFlaggedQuestions(newFlaggedQuestions);
+  }
 
   if (isLoading) {
     return (
@@ -99,13 +132,46 @@ export default function QuizSession() {
 
   const currentQuestion = questions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+  
+  const hasAnsweredCurrent = userAnswers.some(a => a.questionId === currentQuestion.id);
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-2xl mb-6 space-y-4">
         <h1 className="text-3xl font-bold font-headline text-center">{quizTitle}</h1>
-        <div className="flex items-center justify-between">
-          <Progress value={progress} className="w-full mr-4" />
+        <div className="flex items-center justify-between gap-4">
+          <Popover>
+            <PopoverTrigger asChild>
+                <Button variant="outline" size="sm">
+                    <Grid3x3 className="mr-2 h-4 w-4" />
+                    Questions
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80">
+                <div className="grid grid-cols-5 gap-2">
+                    {questions.map((q, i) => {
+                        const answer = userAnswers.find(a => a.questionId === q.id);
+                        return (
+                            <Button
+                                key={q.id}
+                                variant="outline"
+                                size="icon"
+                                className={cn(
+                                    "relative",
+                                    i === currentQuestionIndex && "border-primary border-2",
+                                    answer && (answer.isCorrect ? "bg-green-200 hover:bg-green-300" : "bg-red-200 hover:bg-red-300")
+                                )}
+                                onClick={() => handleJumpToQuestion(i)}
+                            >
+                                {i + 1}
+                                {flaggedQuestions.has(q.id) && <Flag className="absolute top-0 right-0 h-3 w-3 text-accent fill-accent" />}
+                            </Button>
+                        )
+                    })}
+                </div>
+            </PopoverContent>
+          </Popover>
+          <Progress value={progress} className="w-full" />
           <div className="flex items-center space-x-2">
             <Book className="w-4 h-4 text-muted-foreground" />
             <Label htmlFor="study-mode">Study</Label>
@@ -134,13 +200,15 @@ export default function QuizSession() {
             isStudyMode={isStudyMode}
             questionNumber={currentQuestionIndex + 1}
             totalQuestions={questions.length}
+            isFlagged={flaggedQuestions.has(currentQuestion.id)}
+            onFlag={handleToggleFlag}
           />
         </motion.div>
       </AnimatePresence>
 
       <div className="mt-8 h-10">
         <AnimatePresence>
-          {showNext && (
+          {(showNext || hasAnsweredCurrent) && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

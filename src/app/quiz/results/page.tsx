@@ -24,8 +24,9 @@ import {
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { Check, Home, List, X, BrainCircuit, Repeat, Star, Award } from 'lucide-react';
+import { Check, Home, List, X, BrainCircuit, Repeat, Star, Award, Flag } from 'lucide-react';
 import { analyzeUserPerformance, type AnalyzeUserPerformanceOutput } from '@/ai/flows/analyze-user-performance';
+import { cn } from '@/lib/utils';
 
 const motivationalQuotes = [
   "Believe you can and you're halfway there.",
@@ -214,7 +215,7 @@ export default function ResultsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 font-headline"><List className="h-6 w-6 text-primary"/> Answer Review</CardTitle>
-          <CardDescription>A breakdown of your answers.</CardDescription>
+          <CardDescription>A breakdown of your answers. Flagged questions are marked for review.</CardDescription>
         </CardHeader>
         <CardContent className="max-h-[30rem] overflow-y-auto">
           <Table>
@@ -224,6 +225,7 @@ export default function ResultsPage() {
                       <TableHead>Question</TableHead>
                       <TableHead>Your Answer</TableHead>
                       <TableHead>Correct Answer</TableHead>
+                      <TableHead className="text-right">Review</TableHead>
                   </TableRow>
               </TableHeader>
               <TableBody>
@@ -240,6 +242,9 @@ export default function ResultsPage() {
                           </TableCell>
                           <TableCell className="text-green-500">
                              {question?.options[answer.correctOption] ?? 'N/A'}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {answer.isFlagged && <Flag className="h-5 w-5 text-accent fill-accent" />}
                           </TableCell>
                       </TableRow>
                     )

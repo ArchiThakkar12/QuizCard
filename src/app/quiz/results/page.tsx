@@ -153,8 +153,8 @@ export default function ResultsPage() {
               </div>
             )}
           </CardHeader>
-          <CardContent className="flex flex-col items-center justify-around gap-4">
-              <div className="relative w-48 h-48 my-4">
+          <CardContent className="flex flex-col items-center justify-center gap-6">
+              <div className="relative w-48 h-48">
                   <svg className="w-full h-full" viewBox="0 0 36 36">
                       <path
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"

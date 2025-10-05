@@ -48,7 +48,7 @@ export default function QuizSession() {
     } finally {
       setIsLoading(false);
     }
-  }, []); // Removed router from dependencies to ensure it only runs once on mount, but added full state reset logic
+  }, []); // Changed to only run on mount, with full state reset for retakes.
 
   const handleAnswer = (selectedOption: string) => {
     const currentQuestion = questions[currentQuestionIndex];
@@ -149,7 +149,7 @@ export default function QuizSession() {
   const hasAnsweredCurrent = userAnswers.some(a => a.questionId === currentQuestion.id);
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-4">
+    <div className="flex-1 flex flex-col items-center justify-center p-4 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]">
       <div className="w-full max-w-2xl mb-6 space-y-4">
         <h1 className="text-3xl font-bold font-headline text-center">{quizTitle}</h1>
         <div className="flex items-center justify-between gap-4">

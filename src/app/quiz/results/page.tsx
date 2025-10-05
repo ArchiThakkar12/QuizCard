@@ -241,7 +241,7 @@ export default function ResultsPage() {
                             {question?.options[answer.selectedOption] ?? 'N/A'}
                           </TableCell>
                           <TableCell className="text-green-500">
-                             {question?.options[answer.correctOption] ?? 'N/A'}
+                             {question?.options[answer.correctOption] ?? 'N_A'}
                           </TableCell>
                           <TableCell className="text-right">
                             {answer.isFlagged && <Flag className="h-5 w-5 text-accent fill-accent" />}

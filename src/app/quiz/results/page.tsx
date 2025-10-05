@@ -180,7 +180,6 @@ export default function ResultsPage() {
                     </div>
                 </div>
               <div className="text-center">
-                <p className="text-5xl font-bold font-headline">{scorePercentage.toFixed(0)}%</p>
                 <p className="text-lg text-muted-foreground">
                   {result.score} out of {result.totalQuestions} correct
                 </p>
@@ -277,5 +276,3 @@ export default function ResultsPage() {
     </div>
   );
 }
-
-    

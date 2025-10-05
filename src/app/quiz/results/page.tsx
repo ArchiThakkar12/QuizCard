@@ -23,11 +23,14 @@ import {
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { Check, Home, List, X } from 'lucide-react';
+import { Check, Home, List, X, BrainCircuit, Repeat } from 'lucide-react';
+import { analyzeUserPerformance, type AnalyzeUserPerformanceOutput } from '@/ai/flows/analyze-user-performance';
 
 export default function ResultsPage() {
   const [result, setResult] = useState<QuizResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [analysis, setAnalysis] = useState<AnalyzeUserPerformanceOutput | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const router = useRouter();
 
@@ -47,6 +50,37 @@ export default function ResultsPage() {
       setIsLoading(false);
     }
   }, [router]);
+  
+  const handleRetakeQuiz = () => {
+    if (result) {
+      const quizData = {
+        title: result.quizTitle,
+        questions: result.questions,
+      };
+      sessionStorage.setItem('quizData', JSON.stringify(quizData));
+      router.push('/quiz');
+    }
+  };
+  
+  const handleAnalyzePerformance = async () => {
+    if (!result) return;
+    setIsAnalyzing(true);
+    try {
+      const quizData = result.answers.map(answer => ({
+        question: answer.questionText,
+        options: result.questions.find(q => q.id === answer.questionId)?.options ? Object.values(result.questions.find(q => q.id === answer.questionId)!.options) : [],
+        correctAnswer: answer.correctOption,
+        userAnswer: answer.selectedOption,
+        isCorrect: answer.isCorrect,
+      }));
+      const analysisResult = await analyzeUserPerformance({ quizData });
+      setAnalysis(analysisResult);
+    } catch (error) {
+      console.error('Error analyzing performance:', error);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   const scorePercentage = useMemo(() => {
     if (!result) return 0;
@@ -102,8 +136,35 @@ export default function ResultsPage() {
           <Button variant="outline" onClick={() => router.push('/')}>
             <Home className="mr-2 h-4 w-4" /> New Quiz
           </Button>
+          <Button onClick={handleRetakeQuiz}>
+            <Repeat className="mr-2 h-4 w-4" /> Retake Quiz
+          </Button>
+          <Button onClick={handleAnalyzePerformance} disabled={isAnalyzing}>
+            <BrainCircuit className="mr-2 h-4 w-4" /> 
+            {isAnalyzing ? 'Analyzing...' : 'Analyze Performance'}
+          </Button>
         </CardFooter>
       </Card>
+      
+      {analysis && (
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl">Performance Analysis</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <h3 className="font-bold mb-2">Questions to Review:</h3>
+            <ul className="list-disc pl-5 mb-4">
+              {analysis.reviewQuestions.map((q, i) => <li key={i}>{q}</li>)}
+            </ul>
+            <h3 className="font-bold mb-2">Lowest Performance:</h3>
+            <ul className="list-disc pl-5">
+              {analysis.lowestCorrectRateQuestions.map((q, i) => (
+                <li key={i}>{q.question} ({Math.round(q.percentageCorrect * 100)}% correct)</li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

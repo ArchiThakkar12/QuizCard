@@ -124,13 +124,9 @@ export default function ResultsPage() {
 
   if (isLoading || !result) {
     return (
-      <div className="container mx-auto px-4 py-8 grid md:grid-cols-3 gap-8">
-          <div className="md:col-span-1 space-y-8">
-              <Skeleton className="h-80 w-full" />
-          </div>
-          <div className="md:col-span-2 space-y-8">
-              <Skeleton className="h-96 w-full" />
-          </div>
+      <div className="container mx-auto px-4 py-8 flex flex-col items-center gap-8">
+          <Skeleton className="h-80 w-full max-w-xl" />
+          <Skeleton className="h-96 w-full max-w-4xl" />
       </div>
     );
   }
@@ -139,139 +135,136 @@ export default function ResultsPage() {
     <div className="container mx-auto px-4 py-8 relative">
       {showConfetti && <Confetti width={windowSize.width} height={windowSize.height} recycle={false} numberOfPieces={500} />}
       
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1 flex flex-col gap-8">
-          <Card className="text-center">
-            <CardHeader className="pb-2">
-              {isPass ? (
-                <div className="flex flex-col items-center gap-2">
-                    <Star className="w-16 h-16 text-yellow-400 fill-yellow-400" />
-                    <CardTitle className="font-headline text-4xl text-primary">Congratulations!</CardTitle>
-                    <CardDescription className="text-lg">You passed the quiz!</CardDescription>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2">
-                    <Award className="w-16 h-16 text-muted-foreground" />
-                    <CardTitle className="font-headline text-4xl">Keep Going!</CardTitle>
-                    <CardDescription className="text-lg italic">"{motivationalQuote}"</CardDescription>
-                </div>
-              )}
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-around gap-4">
-                <div className="relative w-48 h-48 my-4">
-                    <svg className="w-full h-full" viewBox="0 0 36 36">
-                        <path
-                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                            className="text-gray-200 dark:text-gray-700"
-                            fill="none"
-                            strokeWidth="3"
-                        />
-                        <path
-                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                            className={cn("transition-all duration-1000 ease-out", isPass ? "text-green-500" : "text-red-500")}
-                            fill="none"
-                            strokeWidth="3"
-                            strokeDasharray={`${scorePercentage}, 100`}
-                        />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-4xl font-bold">{result.score * 10}</span>
-                        <span className="text-muted-foreground">Points</span>
-                    </div>
-                </div>
-              <div className="text-center">
-                <p className="text-lg text-muted-foreground">
-                  {result.score} out of {result.totalQuestions} correct
-                </p>
-              </div>
-            </CardContent>
-            <CardFooter className="flex-col gap-2 justify-center">
-              <div className="flex flex-wrap gap-2 justify-center">
-                <Button variant="outline" onClick={() => router.push('/')}>
-                  <Home className="mr-2 h-4 w-4" /> New Quiz
-                </Button>
-                <Button onClick={handleRetakeQuiz}>
-                  <Repeat className="mr-2 h-4 w-4" /> Retake Quiz
-                </Button>
-              </div>
-              <Button onClick={handleAnalyzePerformance} disabled={isAnalyzing} className="mt-2" variant="secondary">
-                <BrainCircuit className="mr-2 h-4 w-4" /> 
-                {isAnalyzing ? 'Analyzing...' : 'Analyze Performance'}
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
+      <div className="flex flex-col items-center gap-8 w-full">
         
-        <div className="lg:col-span-2 flex flex-col gap-8">
-          {analysis && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="font-headline text-2xl flex items-center gap-2"><BrainCircuit className="h-6 w-6 text-primary"/>Performance Analysis</CardTitle>
-                <CardDescription>AI-powered insights into your performance.</CardDescription>
-              </CardHeader>
-              <CardContent className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <h3 className="font-bold mb-2">Questions to Review</h3>
-                    <ul className="list-disc pl-5 space-y-1 text-sm">
-                      {analysis.reviewQuestions.map((q, i) => <li key={i}>{q}</li>)}
-                    </ul>
+        <Card className="text-center w-full max-w-xl">
+          <CardHeader className="pb-2">
+            {isPass ? (
+              <div className="flex flex-col items-center gap-2">
+                  <Star className="w-16 h-16 text-yellow-400 fill-yellow-400" />
+                  <CardTitle className="font-headline text-4xl text-primary">Congratulations!</CardTitle>
+                  <CardDescription className="text-lg">You passed the quiz!</CardDescription>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-2">
+                  <Award className="w-16 h-16 text-muted-foreground" />
+                  <CardTitle className="font-headline text-4xl">Keep Going!</CardTitle>
+                  <CardDescription className="text-lg italic">"{motivationalQuote}"</CardDescription>
+              </div>
+            )}
+          </CardHeader>
+          <CardContent className="flex flex-col items-center justify-around gap-4">
+              <div className="relative w-48 h-48 my-4">
+                  <svg className="w-full h-full" viewBox="0 0 36 36">
+                      <path
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          className="text-gray-200 dark:text-gray-700"
+                          fill="none"
+                          strokeWidth="3"
+                      />
+                      <path
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          className={cn("transition-all duration-1000 ease-out", isPass ? "text-green-500" : "text-red-500")}
+                          fill="none"
+                          strokeWidth="3"
+                          strokeDasharray={`${scorePercentage}, 100`}
+                      />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-4xl font-bold">{result.score * 10}</span>
+                      <span className="text-muted-foreground">Points</span>
                   </div>
-                  <div>
-                    <h3 className="font-bold mb-2">Lowest Performance</h3>
-                    <ul className="list-disc pl-5 space-y-1 text-sm">
-                      {analysis.lowestCorrectRateQuestions.map((q, i) => (
-                        <li key={i}>{q.question} <span className="font-semibold">({Math.round(q.percentageCorrect * 100)}% correct)</span></li>
-                      ))}
-                    </ul>
-                  </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card>
+              </div>
+            <div className="text-center">
+              <p className="text-lg text-muted-foreground">
+                {result.score} out of {result.totalQuestions} correct
+              </p>
+            </div>
+          </CardContent>
+          <CardFooter className="flex-col gap-2 justify-center">
+            <div className="flex flex-wrap gap-2 justify-center">
+              <Button variant="outline" onClick={() => router.push('/')}>
+                <Home className="mr-2 h-4 w-4" /> New Quiz
+              </Button>
+              <Button onClick={handleRetakeQuiz}>
+                <Repeat className="mr-2 h-4 w-4" /> Retake Quiz
+              </Button>
+            </div>
+            <Button onClick={handleAnalyzePerformance} disabled={isAnalyzing} className="mt-2" variant="secondary">
+              <BrainCircuit className="mr-2 h-4 w-4" /> 
+              {isAnalyzing ? 'Analyzing...' : 'Analyze Performance'}
+            </Button>
+          </CardFooter>
+        </Card>
+        
+        {analysis && (
+          <Card className="w-full max-w-4xl">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 font-headline"><List className="h-6 w-6 text-primary"/> Answer Review</CardTitle>
-              <CardDescription>A breakdown of your answers. Flagged questions are marked for review.</CardDescription>
+              <CardTitle className="font-headline text-2xl flex items-center gap-2"><BrainCircuit className="h-6 w-6 text-primary"/>Performance Analysis</CardTitle>
+              <CardDescription>AI-powered insights into your performance.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[40rem]">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-[50px]">Status</TableHead>
-                            <TableHead>Question</TableHead>
-                            <TableHead>Your Answer</TableHead>
-                            <TableHead>Correct Answer</TableHead>
-                            <TableHead className="text-right w-[50px]">Review</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {result.answers.map(answer => {
-                          const question = result.questions.find(q => q.id === answer.questionId);
-                          return (
-                            <TableRow key={answer.questionId} className={cn(!answer.isCorrect && "bg-red-500/10 dark:bg-red-900/20")}>
-                                <TableCell>
-                                    {answer.isCorrect ? <Check className="h-5 w-5 text-green-500"/> : <X className="h-5 w-5 text-red-500" />}
-                                </TableCell>
-                                <TableCell className="font-medium">{answer.questionText}</TableCell>
-                                <TableCell className={cn(!answer.isCorrect && "text-red-500 font-semibold")}>
-                                  {question?.options[answer.selectedOption] ?? 'N/A'}
-                                </TableCell>
-                                <TableCell className="text-green-500 font-semibold">
-                                  {question?.options[answer.correctOption] ?? 'N_A'}
-                                </TableCell>
-                                <TableCell className="text-right">
-                                  {answer.isFlagged && <Flag className="h-5 w-5 text-accent fill-accent" />}
-                                </TableCell>
-                            </TableRow>
-                          )
-                        })}
-                    </TableBody>
-                </Table>
-              </ScrollArea>
+            <CardContent className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h3 className="font-bold mb-2">Questions to Review</h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    {analysis.reviewQuestions.map((q, i) => <li key={i}>{q}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="font-bold mb-2">Lowest Performance</h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    {analysis.lowestCorrectRateQuestions.map((q, i) => (
+                      <li key={i}>{q.question} <span className="font-semibold">({Math.round(q.percentageCorrect * 100)}% correct)</span></li>
+                    ))}
+                  </ul>
+                </div>
             </CardContent>
           </Card>
-        </div>
+        )}
+
+        <Card className="w-full max-w-4xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-headline"><List className="h-6 w-6 text-primary"/> Answer Review</CardTitle>
+            <CardDescription>A breakdown of your answers. Flagged questions are marked for review.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-[40rem]">
+              <Table>
+                  <TableHeader>
+                      <TableRow>
+                          <TableHead className="w-[50px]">Status</TableHead>
+                          <TableHead>Question</TableHead>
+                          <TableHead>Your Answer</TableHead>
+                          <TableHead>Correct Answer</TableHead>
+                          <TableHead className="text-right w-[50px]">Review</TableHead>
+                      </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                      {result.answers.map(answer => {
+                        const question = result.questions.find(q => q.id === answer.questionId);
+                        return (
+                          <TableRow key={answer.questionId} className={cn(!answer.isCorrect && "bg-red-500/10 dark:bg-red-900/20")}>
+                              <TableCell>
+                                  {answer.isCorrect ? <Check className="h-5 w-5 text-green-500"/> : <X className="h-5 w-5 text-red-500" />}
+                              </TableCell>
+                              <TableCell className="font-medium">{answer.questionText}</TableCell>
+                              <TableCell className={cn(!answer.isCorrect && "text-red-500 font-semibold")}>
+                                {question?.options[answer.selectedOption] ?? 'N/A'}
+                              </TableCell>
+                              <TableCell className="text-green-500 font-semibold">
+                                {question?.options[answer.correctOption] ?? 'N_A'}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {answer.isFlagged && <Flag className="h-5 w-5 text-accent fill-accent" />}
+                              </TableCell>
+                          </TableRow>
+                        )
+                      })}
+                  </TableBody>
+              </Table>
+            </ScrollArea>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

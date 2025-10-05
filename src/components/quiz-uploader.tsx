@@ -18,6 +18,7 @@ const EXPECTED_HEADERS = [
   'Option D',
   'Correct Answer',
   'Explanation',
+  'Hint',
 ];
 
 export default function QuizUploader() {
@@ -47,11 +48,13 @@ export default function QuizUploader() {
       skipEmptyLines: true,
       complete: (results) => {
         const headers = results.meta.fields;
-        if (!headers || !EXPECTED_HEADERS.some((h) => headers.includes(h))) {
+        const requiredHeaders = ['Question', 'Option A', 'Option B', 'Option C', 'Option D', 'Correct Answer'];
+        
+        if (!headers || !requiredHeaders.every((h) => headers.includes(h))) {
           toast({
             variant: 'destructive',
             title: 'Invalid CSV Format',
-            description: `File must contain headers: Question, Option A, Option B, Option C, Option D, Correct Answer. 'Explanation' is optional.`,
+            description: `File must contain headers: ${requiredHeaders.join(', ')}. 'Explanation' and 'Hint' are optional.`,
           });
           setIsLoading(false);
           setFileName(null);
@@ -83,6 +86,7 @@ export default function QuizUploader() {
               },
               correctOption: correctOption,
               explanation: row['Explanation']?.trim() || undefined,
+              hint: row['Hint']?.trim() || undefined,
             };
           })
           .filter((q): q is QuizQuestion => q !== null);
@@ -206,11 +210,11 @@ export default function QuizUploader() {
                 <CardTitle className="flex items-center gap-2 text-lg font-headline"><AlertTriangle className="w-5 h-5 text-accent" />CSV File Format</CardTitle>
             </CardHeader>
             <CardContent>
-                <p className="text-sm mb-4">Your CSV file must include the following headers (Explanation is optional):</p>
+                <p className="text-sm mb-4">Your CSV file must include the following headers (Explanation and Hint are optional):</p>
                 <code className="font-code text-sm p-4 bg-background rounded-md block overflow-x-auto">
-                Question,Option A,Option B,Option C,Option D,Correct Answer,Explanation
+                Question,Option A,Option B,Option C,Option D,Correct Answer,Explanation,Hint
                 <br />
-                What is 2 + 2?,3,4,5,6,B,"The sum of 2 and 2 is 4."
+                What is 2 + 2?,3,4,5,6,B,"The sum of 2 and 2 is 4.","It's an even number."
                 </code>
             </CardContent>
         </Card>

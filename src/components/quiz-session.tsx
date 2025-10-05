@@ -44,17 +44,24 @@ export default function QuizSession() {
   const handleAnswer = (selectedOption: string) => {
     const currentQuestion = questions[currentQuestionIndex];
     const isCorrect = selectedOption === currentQuestion.correctOption;
-    setUserAnswers([
-      ...userAnswers,
-      {
-        questionId: currentQuestion.id,
-        questionText: currentQuestion.question,
-        selectedOption,
-        correctOption: currentQuestion.correctOption,
-        isCorrect,
-      },
-    ]);
-    setTimeout(() => setShowNext(true), 1000); // Wait for flip animation
+    
+    // Only add the answer once
+    if (!userAnswers.find(a => a.questionId === currentQuestion.id)) {
+        setUserAnswers([
+          ...userAnswers,
+          {
+            questionId: currentQuestion.id,
+            questionText: currentQuestion.question,
+            selectedOption,
+            correctOption: currentQuestion.correctOption,
+            isCorrect,
+          },
+        ]);
+    }
+
+    if (isCorrect) {
+        setTimeout(() => setShowNext(true), 1200); // Wait for feedback
+    }
   };
 
   const handleNext = () => {

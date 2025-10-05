@@ -4,6 +4,7 @@ export type QuizQuestion = {
   options: Record<string, string>; // e.g., { 'A': 'Option A', 'B': 'Option B' }
   correctOption: string; // 'A', 'B', 'C', or 'D'
   explanation?: string;
+  hint?: string;
 };
 
 export type UserAnswer = {

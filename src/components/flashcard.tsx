@@ -104,15 +104,6 @@ export function Flashcard({
                     <h2 className="text-3xl font-bold font-headline mb-2">
                       {isCorrect ? 'Correct!' : 'Incorrect'}
                     </h2>
-                    {!isCorrect && (
-                      <p className="text-lg mb-4">
-                        The correct answer was{' '}
-                        <span className="font-bold">
-                          {question.correctOption}.{' '}
-                          {question.options[question.correctOption]}
-                        </span>
-                      </p>
-                    )}
                     {question.explanation && (
                       <div className="mt-4 text-left p-4 bg-background/50 rounded-lg">
                         <h3 className="font-bold mb-2 text-lg">Explanation</h3>
